@@ -13,14 +13,6 @@ autoload -Uz _zinit
 
 ### End of Zinit's installer chunk
 
-# env
-[[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
-if [[ "$(uname)" == "Linux" ]]; then
-    export GCM_CREDENTIAL_STORE=secretservice
-elif [[ "$(uname)" == "Darwin" ]]; then
-    export GCM_CREDENTIAL_STORE=keychain
-fi
-
 # zsh plugins in light-mode
 zinit light zdharma-continuum/z-a-bin-gem-node
 zinit light zdharma-continuum/zinit-annex-readurl
@@ -112,9 +104,11 @@ zinit wait'1' if'[[ "$(uname)" == "Linux" ]]' from'gh-r' lucid \
 ## git credential manager
 zinit wait'1' from'gh-r' as'null' sbin'git-credential-manager' lucid for \
     if'[[ "$(uname)" == "Linux" ]]' bpick'*x64*[0-9].tar.gz' \
+    atload'export GCM_CREDENTIAL_STORE=secretservice' \
         @git-ecosystem/git-credential-manager
 zinit wait'1' from'gh-r' as'null' sbin'git-credential-manager' lucid for \
     if'[[ "$(uname)" == "Darwin" ]]' bpick'*osx-arm64*[0-9].tar.gz' \
+    atload'export GCM_CREDENTIAL_STORE=keychain' \
         @git-ecosystem/git-credential-manager
 
 ## fzf
@@ -125,8 +119,8 @@ zinit wait'1' sbin'bin/fzf' lucid for \
         junegunn/fzf
 
 ## terraform
-# z-a-readurl's preinit handler needs .zinit-download-file-stdout,
-# which lives in zinit-install.zsh and is otherwise lazy-loaded too late
+# z-a-readurl is unmaintained and its preinit hook calls
+# .zinit-download-file-stdout before zinit lazy-loads zinit-install.zsh
 builtin source "${ZINIT[BIN_DIR]}/zinit-install.zsh"
 zinit for if'[[ "$(uname)" == "Linux" && "$(uname -m)" == "x86_64" ]]' as'readurl|command' dlink0'/terraform/%VERSION%/' dlink'https://releases.hashicorp.com/terraform/%VERSION%/terraform_%VERSION%_linux_amd64.zip' extract id-as'terraform' nocompile https://releases.hashicorp.com/terraform/
 zinit for if'[[ "$(uname)" == "Darwin" && "$(uname -m)" == "arm64" ]]' as'readurl|command' dlink0'/terraform/%VERSION%/' dlink'https://releases.hashicorp.com/terraform/%VERSION%/terraform_%VERSION%_darwin_arm64.zip' extract id-as'terraform' nocompile https://releases.hashicorp.com/terraform/
@@ -144,13 +138,14 @@ zinit wait'1' as'null' sbin'bin/n' lucid for \
     atpull'%atclone' \
         tj/n
 
-## aws cli, session-manager and rust
+## aws cli, session-manager, rust and env
 zinit wait'1' as'null' lucid for \
     atclone'[[ "$(uname)" == "Linux" ]] && curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && unzip -q awscliv2.zip && ./aws/install -b $ZPFX/bin -i $ZPFX/aws-cli --update' \
     atclone'[[ "$(uname)" == "Linux" ]] && curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb" -o "session-manager-plugin.deb" && sudo dpkg -i session-manager-plugin.deb' \
     atclone'[[ "$(uname)" == "Darwin" ]] && curl "https://awscli.amazonaws.com/AWSCLIV2.pkg" -o "AWSCLIV2.pkg" && sudo installer -pkg AWSCLIV2.pkg -target /' \
     atclone'[[ "$(uname)" == "Darwin" ]] && curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/mac_arm64/session-manager-plugin.pkg" -o "session-manager-plugin.pkg" && sudo installer -pkg session-manager-plugin.pkg -target / && sudo ln -s /usr/local/sessionmanagerplugin/bin/session-manager-plugin /usr/local/bin/session-manager-plugin' \
     atclone'command -v aws && command -v session-manager-plugin' \
+    atload'[[ -f $HOME/.cargo/env ]] && source $HOME/.cargo/env' \
     atload'[[ -x $HOME/.cargo/bin/cargo ]] || curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile default' \
     atload'[[ -x $HOME/.cargo/bin/rustup ]] && ! grep -qs default_toolchain $HOME/.rustup/settings.toml && $HOME/.cargo/bin/rustup default stable' \
     atload'([[ ! -e ~/.zshrc.zwc ]] || [[ ~/.zshrc -nt ~/.zshrc.zwc ]]) && zcompile ~/.zshrc' \
