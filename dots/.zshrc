@@ -104,11 +104,9 @@ zinit wait'1' if'[[ "$(uname)" == "Linux" ]]' from'gh-r' lucid \
 ## git credential manager
 zinit wait'1' from'gh-r' as'null' sbin'git-credential-manager' lucid for \
     if'[[ "$(uname)" == "Linux" ]]' bpick'*x64*[0-9].tar.gz' \
-    atinit'export GCM_CREDENTIAL_STORE=secretservice' \
         @git-ecosystem/git-credential-manager
 zinit wait'1' from'gh-r' as'null' sbin'git-credential-manager' lucid for \
     if'[[ "$(uname)" == "Darwin" ]]' bpick'*osx-arm64*[0-9].tar.gz' \
-    atinit'export GCM_CREDENTIAL_STORE=keychain' \
         @git-ecosystem/git-credential-manager
 
 ## fzf
