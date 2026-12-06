@@ -15,7 +15,6 @@ autoload -Uz _zinit
 
 # zsh plugins in light-mode
 zinit light zdharma-continuum/z-a-bin-gem-node
-zinit light zdharma-continuum/zinit-annex-readurl
 zinit wait lucid light-mode for \
     atinit'zicompinit; zicdreplay' \
         zdharma-continuum/fast-syntax-highlighting \
@@ -118,13 +117,6 @@ zinit wait'1' sbin'bin/fzf' lucid for \
     atpull'%atclone' \
         junegunn/fzf
 
-## terraform
-# z-a-readurl is unmaintained and its preinit hook calls
-# .zinit-download-file-stdout before zinit lazy-loads zinit-install.zsh
-builtin source "${ZINIT[BIN_DIR]}/zinit-install.zsh"
-zinit for if'[[ "$(uname)" == "Linux" && "$(uname -m)" == "x86_64" ]]' as'readurl|command' dlink0'/terraform/%VERSION%/' dlink'https://releases.hashicorp.com/terraform/%VERSION%/terraform_%VERSION%_linux_amd64.zip' extract id-as'terraform' nocompile https://releases.hashicorp.com/terraform/
-zinit for if'[[ "$(uname)" == "Darwin" && "$(uname -m)" == "arm64" ]]' as'readurl|command' dlink0'/terraform/%VERSION%/' dlink'https://releases.hashicorp.com/terraform/%VERSION%/terraform_%VERSION%_darwin_arm64.zip' extract id-as'terraform' nocompile https://releases.hashicorp.com/terraform/
-
 ## direnv
 zinit wait'1' from'gh-r' mv'direnv* -> direnv' sbin'direnv' lucid for \
     atclone'./direnv hook zsh >! direnv.zsh' \
@@ -138,9 +130,10 @@ zinit wait'1' as'null' sbin'bin/n' lucid for \
     atpull'%atclone' \
         tj/n
 
-## aws cli, session-manager, rust and env
+## aws cli, session-manager, terraform, rust and env
 zinit wait'1' as'null' lucid for \
     atclone'[[ "$(uname)" == "Linux" ]] && curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && unzip -q awscliv2.zip && ./aws/install -b $ZPFX/bin -i $ZPFX/aws-cli --update' \
+    atclone'v="$(curl -fsSL https://checkpoint-api.hashicorp.com/v1/check/terraform | sed -n "s/.*\"current_version\":\"\([^\"]*\)\".*/\1/p")"; o="$(uname -s | tr "[:upper:]" "[:lower:]")"; a="$(uname -m)"; [[ $a == x86_64 ]] && a=amd64; [[ $a == aarch64 || $a == arm64 ]] && a=arm64; curl -fsSL "https://releases.hashicorp.com/terraform/$v/terraform_${v}_${o}_${a}.zip" -o terraform.zip && unzip -o terraform.zip terraform -d $ZPFX/bin && rm terraform.zip' \
     atclone'[[ "$(uname)" == "Linux" ]] && curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb" -o "session-manager-plugin.deb" && sudo dpkg -i session-manager-plugin.deb' \
     atclone'[[ "$(uname)" == "Darwin" ]] && curl "https://awscli.amazonaws.com/AWSCLIV2.pkg" -o "AWSCLIV2.pkg" && sudo installer -pkg AWSCLIV2.pkg -target /' \
     atclone'[[ "$(uname)" == "Darwin" ]] && curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/mac_arm64/session-manager-plugin.pkg" -o "session-manager-plugin.pkg" && sudo installer -pkg session-manager-plugin.pkg -target / && sudo ln -s /usr/local/sessionmanagerplugin/bin/session-manager-plugin /usr/local/bin/session-manager-plugin' \
