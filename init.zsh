@@ -19,3 +19,8 @@ TERM=xterm-256color zsh -isce exit
 if [[ -z $CI ]]; then
     zsh ./fonts.zsh
 fi
+
+# remind to switch login shell to zsh
+if [[ "$(getent passwd "$USER" | cut -d: -f7)" != "$(which zsh)" ]]; then
+    echo "NOTE: your login shell is not zsh. Run: chsh -s $(which zsh)"
+fi

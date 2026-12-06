@@ -15,6 +15,7 @@ autoload -Uz _zinit
 
 # zsh plugins in light-mode
 zinit light zdharma-continuum/z-a-bin-gem-node
+zinit light zdharma-continuum/zinit-annex-readurl
 zinit wait lucid light-mode for \
     atinit'zicompinit; zicdreplay' \
         zdharma-continuum/fast-syntax-highlighting \
@@ -102,11 +103,11 @@ zinit wait'1' if'[[ "$(uname)" == "Linux" ]]' from'gh-r' lucid \
 
 ## git credential manager
 zinit wait'1' from'gh-r' as'null' sbin'git-credential-manager' lucid for \
-    if'[[ "$(uname)" == "Linux" ]]' bpick'*amd64*[0-9].tar.gz' \
+    if'[[ "$(uname)" == "Linux" ]]' bpick'*x64*[0-9].tar.gz' \
     atinit'export GCM_CREDENTIAL_STORE=secretservice' \
         @git-ecosystem/git-credential-manager
 zinit wait'1' from'gh-r' as'null' sbin'git-credential-manager' lucid for \
-    if'[[ "$(uname)" == "Darwin" ]]' bpick'*osx*[0-9].tar.gz' \
+    if'[[ "$(uname)" == "Darwin" ]]' bpick'*osx-arm64*[0-9].tar.gz' \
     atinit'export GCM_CREDENTIAL_STORE=keychain' \
         @git-ecosystem/git-credential-manager
 
@@ -117,6 +118,13 @@ zinit wait'1' sbin'bin/fzf' lucid for \
     atpull'%atclone' \
         junegunn/fzf
 
+## terraform
+# z-a-readurl's preinit handler needs .zinit-download-file-stdout,
+# which lives in zinit-install.zsh and is otherwise lazy-loaded too late
+builtin source "${ZINIT[BIN_DIR]}/zinit-install.zsh"
+zinit for if'[[ "$(uname)" == "Linux" && "$(uname -m)" == "x86_64" ]]' as'readurl|command' dlink0'/terraform/%VERSION%/' dlink'https://releases.hashicorp.com/terraform/%VERSION%/terraform_%VERSION%_linux_amd64.zip' extract id-as'terraform' nocompile https://releases.hashicorp.com/terraform/
+zinit for if'[[ "$(uname)" == "Darwin" && "$(uname -m)" == "arm64" ]]' as'readurl|command' dlink0'/terraform/%VERSION%/' dlink'https://releases.hashicorp.com/terraform/%VERSION%/terraform_%VERSION%_darwin_arm64.zip' extract id-as'terraform' nocompile https://releases.hashicorp.com/terraform/
+
 ## direnv
 zinit wait'1' from'gh-r' mv'direnv* -> direnv' sbin'direnv' lucid for \
     atclone'./direnv hook zsh >! direnv.zsh' \
@@ -126,18 +134,19 @@ zinit wait'1' from'gh-r' mv'direnv* -> direnv' sbin'direnv' lucid for \
 ## n
 zinit wait'1' as'null' sbin'bin/n' lucid for \
     atclone'N_PREFIX="$ZPFX" bin/n lts' \
-    atclone'npm install -g aws-cdk npm-check-updates' \
     atload'export N_PREFIX="$ZPFX"' \
     atpull'%atclone' \
         tj/n
 
-## aws cli and session-manager
+## aws cli, session-manager and rust
 zinit wait'1' as'null' lucid for \
     atclone'[[ "$(uname)" == "Linux" ]] && curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && unzip -q awscliv2.zip && ./aws/install -b $ZPFX/bin -i $ZPFX/aws-cli --update' \
     atclone'[[ "$(uname)" == "Linux" ]] && curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb" -o "session-manager-plugin.deb" && sudo dpkg -i session-manager-plugin.deb' \
     atclone'[[ "$(uname)" == "Darwin" ]] && curl "https://awscli.amazonaws.com/AWSCLIV2.pkg" -o "AWSCLIV2.pkg" && sudo installer -pkg AWSCLIV2.pkg -target /' \
     atclone'[[ "$(uname)" == "Darwin" ]] && curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/mac_arm64/session-manager-plugin.pkg" -o "session-manager-plugin.pkg" && sudo installer -pkg session-manager-plugin.pkg -target / && sudo ln -s /usr/local/sessionmanagerplugin/bin/session-manager-plugin /usr/local/bin/session-manager-plugin' \
     atclone'command -v aws && command -v session-manager-plugin' \
+    atload'[[ -x $HOME/.cargo/bin/cargo ]] || curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile default' \
+    atload'[[ -x $HOME/.cargo/bin/rustup ]] && ! grep -qs default_toolchain $HOME/.rustup/settings.toml && $HOME/.cargo/bin/rustup default stable' \
     atload'([[ ! -e ~/.zshrc.zwc ]] || [[ ~/.zshrc -nt ~/.zshrc.zwc ]]) && zcompile ~/.zshrc' \
     atinit'complete -C aws_completer aws' atpull'%atclone' \
         rajyan/null
@@ -185,7 +194,3 @@ alias c='clear'
 alias h='history'
 alias pbc='clipcopy'
 alias pbp='clippaste'
-
-if [[ -f ~/.aliases ]]; then
-  source ~/.aliases
-fi

@@ -2,16 +2,25 @@
 
 set -eux
 
-# install fonts
-## download powerline fonts
-git clone https://github.com/powerline/fonts.git --depth=1 && pushd fonts
+WORKDIR=$(mktemp -d)
+trap 'rm -rf "$WORKDIR"' EXIT
 
-## download and build source han code jp
-git clone https://github.com/adobe-fonts/source-han-code-jp.git
-git clone https://github.com/adobe-type-tools/afdko.git
-python3 -m venv afdko_env && source afdko_env/bin/activate && pip3 install afdko
-pushd source-han-code-jp && ./commands.sh && popd
-deactivate && rm -rf afdko* && popd
+if [[ "$(uname)" == "Darwin" ]]; then
+    font_dir="$HOME/Library/Fonts"
+else
+    font_dir="$HOME/.local/share/fonts"
+    mkdir -p "$font_dir"
+fi
 
-## install
-fonts/install.sh && rm -rf fonts
+# install powerline fonts
+git clone https://github.com/powerline/fonts.git --depth=1 "$WORKDIR/fonts"
+"$WORKDIR/fonts/install.sh"
+
+# install source han code jp (prebuilt release asset)
+curl -fL "https://github.com/adobe-fonts/source-han-code-jp/releases/download/2.012R/SourceHanCodeJP.ttc" \
+    -o "$font_dir/SourceHanCodeJP.ttc"
+
+# reset font cache on Linux
+if [[ "$(uname)" != "Darwin" ]] && which fc-cache >/dev/null 2>&1; then
+    fc-cache -f "$font_dir"
+fi
