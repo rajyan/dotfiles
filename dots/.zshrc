@@ -13,6 +13,14 @@ autoload -Uz _zinit
 
 ### End of Zinit's installer chunk
 
+# env
+[[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
+if [[ "$(uname)" == "Linux" ]]; then
+    export GCM_CREDENTIAL_STORE=secretservice
+elif [[ "$(uname)" == "Darwin" ]]; then
+    export GCM_CREDENTIAL_STORE=keychain
+fi
+
 # zsh plugins in light-mode
 zinit light zdharma-continuum/z-a-bin-gem-node
 zinit light zdharma-continuum/zinit-annex-readurl
