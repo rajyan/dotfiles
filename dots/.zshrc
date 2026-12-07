@@ -15,8 +15,9 @@ autoload -Uz _zinit
 
 # zsh plugins in light-mode
 zinit light zdharma-continuum/z-a-bin-gem-node
-zinit ice atinit'builtin source $ZINIT[BIN_DIR]/zinit-install.zsh'
-zinit light zdharma-continuum/zinit-annex-readurl
+zinit light-mode for \
+    atinit'builtin source $ZINIT[BIN_DIR]/zinit-install.zsh' \
+        zdharma-continuum/zinit-annex-readurl
 zinit wait lucid light-mode for \
     atinit'zicompinit; zicdreplay' \
         zdharma-continuum/fast-syntax-highlighting \
