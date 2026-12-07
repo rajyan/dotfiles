@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796612152053,
+  "lastUpdate": 1796613079732,
   "repoUrl": "https://github.com/rajyan/dotfiles",
   "entries": {
     "Benchmark": [
@@ -57,6 +57,35 @@ window.BENCHMARK_DATA = {
           {
             "name": "zsh load time ubuntu-26.04",
             "value": "90.35480237500002",
+            "unit": "millisecond"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "38206553+rajyan@users.noreply.github.com",
+            "name": "Yohta Kimura",
+            "username": "rajyan"
+          },
+          "committer": {
+            "email": "38206553+rajyan@users.noreply.github.com",
+            "name": "Yohta Kimura",
+            "username": "rajyan"
+          },
+          "distinct": true,
+          "id": "083dbe6deb4a9a95d76cc621d5a32fadd4aeca99",
+          "message": "fix: install wezterm from nightly releases and harden CI checks\n\nWezTerm stable releases are stale (Feb 2024); switch both platforms to\nthe continuously-rebuilt nightly tag. Linux picks the matching distro\ntarball via /etc/os-release with an Ubuntu24.04 fallback for\nderivatives like Mint. Fix atclone hooks failing on fresh machines\nwhere ~/.local/share/{icons,applications} don't exist yet.\n\nCI: capture init.zsh output and fail on zinit hook errors, plus a\nVerify tools step asserting every installed command resolves.\n\nGenerated with [Devin](https://devin.ai)\n\nCo-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-07T12:09:10+09:00",
+          "tree_id": "3f720d2d64a38ca4f36058a580be24bb8541156c",
+          "url": "https://github.com/rajyan/dotfiles/commit/083dbe6deb4a9a95d76cc621d5a32fadd4aeca99"
+        },
+        "date": 1796613078654,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "zsh load time ubuntu-26.04",
+            "value": "53.87772531578946",
             "unit": "millisecond"
           }
         ]
