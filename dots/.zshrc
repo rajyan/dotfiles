@@ -15,6 +15,9 @@ autoload -Uz _zinit
 
 # zsh plugins in light-mode
 zinit light zdharma-continuum/z-a-bin-gem-node
+zinit light-mode for \
+    atinit'builtin source $ZINIT[BIN_DIR]/zinit-install.zsh' \
+        zdharma-continuum/zinit-annex-readurl
 zinit wait lucid light-mode for \
     atinit'zicompinit; zicdreplay' \
         zdharma-continuum/fast-syntax-highlighting \
@@ -130,10 +133,9 @@ zinit wait'1' as'null' sbin'bin/n' lucid for \
     atpull'%atclone' \
         tj/n
 
-## aws cli, session-manager, terraform, rust and env
+## aws cli, session-manager, rust and env
 zinit wait'1' as'null' lucid for \
     atclone'[[ "$(uname)" == "Linux" ]] && curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && unzip -q awscliv2.zip && ./aws/install -b $ZPFX/bin -i $ZPFX/aws-cli --update' \
-    atclone'v="$(curl -fsSL https://checkpoint-api.hashicorp.com/v1/check/terraform | sed -n "s/.*\"current_version\":\"\([^\"]*\)\".*/\1/p")"; o="$(uname -s | tr "[:upper:]" "[:lower:]")"; a="$(uname -m)"; [[ $a == x86_64 ]] && a=amd64; [[ $a == aarch64 || $a == arm64 ]] && a=arm64; curl -fsSL "https://releases.hashicorp.com/terraform/$v/terraform_${v}_${o}_${a}.zip" -o terraform.zip && unzip -o terraform.zip terraform -d $ZPFX/bin && rm terraform.zip' \
     atclone'[[ "$(uname)" == "Linux" ]] && curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb" -o "session-manager-plugin.deb" && sudo dpkg -i session-manager-plugin.deb' \
     atclone'[[ "$(uname)" == "Darwin" ]] && curl "https://awscli.amazonaws.com/AWSCLIV2.pkg" -o "AWSCLIV2.pkg" && sudo installer -pkg AWSCLIV2.pkg -target /' \
     atclone'[[ "$(uname)" == "Darwin" ]] && curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/mac_arm64/session-manager-plugin.pkg" -o "session-manager-plugin.pkg" && sudo installer -pkg session-manager-plugin.pkg -target / && sudo ln -s /usr/local/sessionmanagerplugin/bin/session-manager-plugin /usr/local/bin/session-manager-plugin' \
@@ -144,6 +146,14 @@ zinit wait'1' as'null' lucid for \
     atload'([[ ! -e ~/.zshrc.zwc ]] || [[ ~/.zshrc -nt ~/.zshrc.zwc ]]) && zcompile ~/.zshrc' \
     atinit'complete -C aws_completer aws' atpull'%atclone' \
         rajyan/null
+
+## terraform (tracks latest release via the readurl annex)
+zinit for \
+    as'command' .readurl'readurl' nocompile \
+    dlink0'/terraform/%VERSION%/' \
+    dlink"https://releases.hashicorp.com/terraform/%VERSION%/terraform_%VERSION%_${$(uname -s):l}_$([[ $(uname -m) == x86_64 ]] && print amd64 || print arm64).zip" \
+    extract id-as'terraform' \
+        https://releases.hashicorp.com/terraform/
 
 # keybindings
 autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
