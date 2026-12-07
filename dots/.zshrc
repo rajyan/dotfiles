@@ -15,9 +15,8 @@ autoload -Uz _zinit
 
 # zsh plugins in light-mode
 zinit light zdharma-continuum/z-a-bin-gem-node
-zinit light-mode for \
-    atinit'builtin source $ZINIT[BIN_DIR]/zinit-install.zsh' \
-        zdharma-continuum/zinit-annex-readurl
+zinit ice atinit'builtin source $ZINIT[BIN_DIR]/zinit-install.zsh'
+zinit light zdharma-continuum/zinit-annex-readurl
 zinit wait lucid light-mode for \
     atinit'zicompinit; zicdreplay' \
         zdharma-continuum/fast-syntax-highlighting \
@@ -92,12 +91,14 @@ zinit lucid for \
     atpull'%atclone' src'brew.zsh' \
         Homebrew/install
 
-## wezterm
-zinit wait'1' if'[[ "$(uname)" == "Darwin" ]]' from'gh-r' as'null' lucid \
+## wezterm (nightly; stable releases are stale)
+zinit wait'1' if'[[ "$(uname)" == "Darwin" ]]' from'gh-r' ver'nightly' as'null' lucid \
+    bpick'*macos-nightly*' \
     mv'WezTerm-*/WezTerm.app -> /Applications/WezTerm.app' sbin'/Applications/WezTerm.app/Contents/MacOS/wezterm*' for \
         wezterm/wezterm
-zinit wait'1' if'[[ "$(uname)" == "Linux" ]]' from'gh-r' lucid \
-    bpick'*Ubuntu22*.tar.xz' sbin'./**/bin/wezterm' for \
+zinit wait'1' if'[[ "$(uname)" == "Linux" ]]' from'gh-r' ver'nightly' lucid \
+    bpick"*nightly.$([[ -r /etc/os-release ]] && . /etc/os-release && { [[ $ID == (ubuntu|debian) ]] && echo ${(C)ID}${VERSION_ID} || echo Ubuntu24.04; }).tar.xz" sbin'./**/bin/wezterm' for \
+    atclone'mkdir -p ~/.local/share/icons ~/.local/share/applications' \
     atclone'command cp ./**/icons/**/*.png ~/.local/share/icons/' \
     atclone'sed "s|=wezterm|=$ZPFX/bin/wezterm|g" ./**/*.desktop > ~/.local/share/applications/wezterm.desktop' \
     atpull'%atclone' \

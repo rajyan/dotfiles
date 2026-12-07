@@ -34,7 +34,20 @@ jobs:
         run: echo "/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin" >> $GITHUB_PATH
 
       - name: Initialize zsh
-        run: zsh ./init.zsh
+        run: zsh ./init.zsh 2>&1 | tee init.log
+
+      - name: Check init errors
+        run: "! grep -E 'hook returned with|Error:' init.log"
+
+      - name: Verify tools
+        run: |
+          zsh -i <<'EOF'
+          fail=0
+          for c in brew git-credential-manager fzf direnv n node cargo terraform aws session-manager-plugin wezterm; do
+            whence -p $c >/dev/null || { print "missing: $c"; fail=1 }
+          done
+          exit $fail
+          EOF
 
       - name: Benchmark
         env:
