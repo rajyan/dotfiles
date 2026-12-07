@@ -21,6 +21,11 @@ if [[ -z $CI ]]; then
 fi
 
 # remind to switch login shell to zsh
-if [[ "$(getent passwd "$USER" | cut -d: -f7)" != "$(which zsh)" ]]; then
+if [[ "$(uname)" == "Darwin" ]]; then
+    login_shell=$(dscl . -read "/Users/$USER" UserShell 2>/dev/null | awk '{print $2}')
+else
+    login_shell=$(getent passwd "$USER" | cut -d: -f7)
+fi
+if [[ "$login_shell" != "$(which zsh)" ]]; then
     echo "NOTE: your login shell is not zsh. Run: chsh -s $(which zsh)"
 fi

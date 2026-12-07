@@ -1,4 +1,4 @@
-tap "linuxbrew/xorg"
+tap "linuxbrew/xorg" if OS.linux?
 brew "gh"
 brew "gist"
 brew "go"
