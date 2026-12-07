@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796613205218,
+  "lastUpdate": 1796613257427,
   "repoUrl": "https://github.com/rajyan/dotfiles",
   "entries": {
     "Benchmark": [
@@ -144,6 +144,35 @@ window.BENCHMARK_DATA = {
           {
             "name": "zsh load time ubuntu-26.04",
             "value": "84.37165074285713",
+            "unit": "millisecond"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "38206553+rajyan@users.noreply.github.com",
+            "name": "Yohta Kimura",
+            "username": "rajyan"
+          },
+          "committer": {
+            "email": "38206553+rajyan@users.noreply.github.com",
+            "name": "Yohta Kimura",
+            "username": "rajyan"
+          },
+          "distinct": true,
+          "id": "49ff936d105931dca7a8e1abb57a8ae982150f49",
+          "message": "style: load readurl annex with for-syntax\n\nGenerated with [Devin](https://devin.ai)\n\nCo-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-07T12:11:06+09:00",
+          "tree_id": "a1a783a29c95ed4318c3aa57d037bc450d031e93",
+          "url": "https://github.com/rajyan/dotfiles/commit/49ff936d105931dca7a8e1abb57a8ae982150f49"
+        },
+        "date": 1796613255606,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "zsh load time macos-26",
+            "value": "147.31182923809527",
             "unit": "millisecond"
           }
         ]
