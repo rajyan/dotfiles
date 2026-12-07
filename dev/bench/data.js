@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796611189178,
+  "lastUpdate": 1796611256155,
   "repoUrl": "https://github.com/rajyan/dotfiles",
   "entries": {
     "Benchmark": [
@@ -10673,6 +10673,35 @@ window.BENCHMARK_DATA = {
           {
             "name": "zsh load time ubuntu-latest",
             "value": "69.91548685714284",
+            "unit": "millisecond"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "38206553+rajyan@users.noreply.github.com",
+            "name": "Yohta Kimura",
+            "username": "rajyan"
+          },
+          "committer": {
+            "email": "38206553+rajyan@users.noreply.github.com",
+            "name": "Yohta Kimura",
+            "username": "rajyan"
+          },
+          "distinct": true,
+          "id": "c04c0072de280713f5f8fdd47ea46e24c14750c1",
+          "message": "fix: adapt benchmark step to hyperfine 2.0 JSON schema\n\nhyperfine 2.0 moved stats to .results[].summary.<metric>; use\nsummary.time_wall_clock.mean. Also bump checkout to v5 (Node 24).\n\nGenerated with [Devin](https://devin.ai)\n\nCo-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-07T11:37:41+09:00",
+          "tree_id": "3c7b185578fcbf99d6b437c128f288a781ba6c7d",
+          "url": "https://github.com/rajyan/dotfiles/commit/c04c0072de280713f5f8fdd47ea46e24c14750c1"
+        },
+        "date": 1796611254740,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "zsh load time macos-latest",
+            "value": "179.60299585",
             "unit": "millisecond"
           }
         ]
